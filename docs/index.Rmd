@@ -42,17 +42,17 @@ The data analysis process is performed using R programming. The source .csv file
 
 ### 3.2.3 Considerations
 
-1.  The data analysis is processed using the definitions provided by WHO which states that;
+The data analysis is processed using the definitions provided by WHO which states that;
 
-2.  Physical activity is all movement including during leisure time, for transport to get to and from places, or as part of a person's work.
+1.  Physical activity is all movement including during leisure time, for transport to get to and from places, or as part of a person's work.
 
-3.  Both moderate- (e.g.: brisk walk) and vigorous- (e.g.: jogging) intensity physical activity improve person's health.
+2.  Both moderate- (e.g.: brisk walk) and vigorous- (e.g.: jogging) intensity physical activity improve person's health.
 
-4.  Recommended physical activity for adult age 18 to 64 years is at least 150 to 300 minutes of moderate-intensity aerobic physical activity, or at least 75 to 150 minutes of vigorous-intensity aerobic physical activity; or an equivalent combination of moderate- and vigorous-intensity activity throughout the week.
+3.  Recommended physical activity for adult age 18 to 64 years is at least 150 to 300 minutes of moderate-intensity aerobic physical activity, or at least 75 to 150 minutes of vigorous-intensity aerobic physical activity; or an equivalent combination of moderate- and vigorous-intensity activity throughout the week.
 
-5.  User's physical activity is determined from active minutes data. The active minute is calculated as the sum of "very active" and "fairly active" minutes.
+4.  User's physical activity is determined from active minutes data. The active minute is calculated as the sum of "very active" and "fairly active" minutes.
 
-6.  Based on the above considerations, the physical activity is group into three categories:
+Based on the above considerations, the physical activity is group into three categories:
 
 Category 1: Sedentary: less than 150 minutes active minutes per week
 
