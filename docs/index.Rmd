@@ -24,7 +24,7 @@ This key finding from WHO presents an opportunity for Bellabeat in the global sm
 
 ## 3.1 Data Source
 
-To understand the daily physical activity trend, we use the public data from [Fitbit Fitness Tracker Data](https://www.kaggle.com/datasets/arashnic/fitbit) which consist of daily personal fitness tracker data from 33 users in one month (2016-04-12 to 2016-05-12). The data has been given consent from the eligible users to be used for analysis. Among data being considered are active minutes, step-count, calories and sleep.
+To understand the daily physical activity trend, we used the public data from [Fitbit Fitness Tracker Data](https://www.kaggle.com/datasets/arashnic/fitbit) which consist of daily personal fitness tracker data from 33 users in one month (2016-04-12 to 2016-05-12). The data has been given consent from the eligible users to be used for analysis. Among data being considered are active minutes, step-count, calories and sleep.
 
 ## 3.2 Analysis Considerations
 
@@ -38,11 +38,11 @@ Some assumption made on this data are:
 
 ### 3.2.2 Tools
 
-The data analysis process is performed using R programming. The source .csv files is downloaded from Kaggle and stored as per company's IT data protocol.
+The data analysis process was performed using R programming. The source .csv files was downloaded from Kaggle and stored as per company's IT data protocol.
 
 ### 3.2.3 Considerations
 
-The data analysis is processed using the definitions provided by WHO which states that;
+The data analysis was processed using the definitions provided by WHO which states that;
 
 1.  Physical activity is all movement including during leisure time, for transport to get to and from places, or as part of a person's work.
 
@@ -118,7 +118,7 @@ daily_sleep %>%
 
 ### 4.3.1 Active Minutes Data
 
-Transforming the date data in the 'daily_activity' data frame from 'character' to 'date' format. Also determining the corresponding week of each data. This is done to group the date data based on the week.
+Transforming the date data in the 'daily_activity' data frame from 'character' to 'date' format. Also determining the corresponding week of each data. This was done to group the date data based on the week.
 
 ```{r}
 ymd_activity <- daily_activity %>%
@@ -129,7 +129,7 @@ ymd_activity <- daily_activity %>%
 head(ymd_activity)
 ```
 
-Grouping the data based on the week and id. The active minutes is calculated and tabulated in new column 'total_active_minutes'.
+Grouping the data based on the week and id. The active minutes was calculated and tabulated in new column 'total_active_minutes'.
 
 ```{r}
 week_activity <- ymd_activity %>% 
@@ -139,7 +139,7 @@ week_activity <- ymd_activity %>%
 head(week_activity)
 ```
 
-Once the active minutes has been determine, a new data frame is created to identify user's physical activity level based on the aforementioned categories.
+Once the active minutes has been determine, a new data frame was created to identify user's physical activity level based on the aforementioned categories.
 
 ```{r}
 user_classification <- week_activity %>%
@@ -166,7 +166,7 @@ daily_sleep <- daily_sleep %>%
 head(daily_sleep)
 ```
 
-To determine the relationships between physical activity with sleep trend, the 'daily_sleep' data frame is merged with the 'ymd_activity' data frame using the below code chunk.
+To determine the relationships between physical activity with sleep trend, the 'daily_sleep' data frame was merged with the 'ymd_activity' data frame using the below code chunk.
 
 ```{r}
 week_activity_sleep <- merge(ymd_activity, daily_sleep, by = c ("id", "date_activity", "week_num"))
@@ -184,7 +184,7 @@ week_activity_sleep <- week_activity_sleep %>%
 head(week_activity_sleep)
 ```
 
-The below code chunk is used to categorise the users' physical level in the merged data frame.
+The below code chunk was used to categorise the users' physical level in the merged data frame.
 
 ```{r}
 user_activity_sleep <- week_activity_sleep %>%
@@ -198,7 +198,7 @@ user_activity_sleep <- week_activity_sleep %>%
 head(user_activity_sleep)
 ```
 
-The final data transformation is performed as per below code chunk.
+The final data transformation was performed as per below code chunk.
 
 ```{r}
 activity_sleep <- user_activity_sleep %>% 
@@ -293,7 +293,7 @@ pivot_activity_sleep %>%
   labs(title = "Physical Activity and Sleep Trend by Category", x = "", y = " ")
 ```
 
-This analysis is conducted to investigate the steps, calories and sleep trend in each user category. The calories and step count graph shows a typical trend of higher calorie burn and higher step count in highly-active users.
+This analysis was conducted to investigate the steps, calories and sleep trend in each user category. The calories and step count graph shows a typical trend of higher calorie burn and higher step count in highly-active users.
 
 An interesting trend is seen in the sleep data. The moderately-active users happened to have the best sleep quality. They recorded the highest hours being asleep and very least restless sleep. The very active users appears to have low quality sleep as they spend almost an hour of being restless during their sleep time. One of the factor that could contribute to restlessness is working out in less than 2 hours before bedtime, which is the plausible reason for such observation.
 
