@@ -1,0 +1,312 @@
+---
+title: "Bellabeat Business Analysis"
+author: "Suhaila Johar"
+date: "2023-04-11"
+output: html_document 
+number_sections: true
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# 1.0 About Us
+
+We are a high-tech company that provides smart, yet oh-so-stylish health devices for women around the world. Our smart devices collect data on activities, sleep, menstruation and reproductive health to help women keep track of their daily fitness and health as well as encouraging women towards adopting healthier lifestyles. We are actively looking to provide solutions to women by bridging women's biological health with current technologies.
+
+# 2.0 Business Task
+
+The [World Health Organization (WHO) fact sheet](https://www.who.int/news-room/fact-sheets/detail/physical-activity) released on October 5th 2022 revealed that 1 in 4 adults do not meet the global recommended levels of physical activity with more than 80% of the world's adolescent population is insufficiently physically active. Insufficiently active people have a 20% to 30% increase risk of death compared to people who are sufficiently active.
+
+This key finding from WHO presents an opportunity for Bellabeat in the global smart device market. The health data from our devices shall be beneficial to our users to plan their day-to-day physical activities (swimming, biking, hiking, etc.) or aerobic workouts. Our products should also expand new, engaging features which encourage users to stay on track of their physical activity and subsequently creating a sustainable business environment.
+
+# 3.0 Data Source and Considerations
+
+## 3.1 Data Source
+
+To understand the daily physical activity trend, we use the public data from [Fitbit Fitness Tracker Data](https://www.kaggle.com/datasets/arashnic/fitbit) which consist of daily personal fitness tracker data from 33 users in one month (2016-04-12 to 2016-05-12). The data has been given consent from the eligible users to be used for analysis. Among data being considered are active minutes, step-count, calories and sleep.
+
+## 3.2 Analysis Considerations
+
+### 3.2.1 Assumptions
+
+Some assumption made on this data are:
+
+1.  The data are sampled from adults women aged 18 to 64 years.
+
+2.  The data are representative of women from various geographical areas.
+
+### 3.2.2 Tools
+
+The data analysis process is performed using R programming. The source .csv files is downloaded from Kaggle and stored as per company's IT data protocol.
+
+### 3.2.3 Considerations
+
+1.  The data analysis is processed using the definitions provided by WHO which states that;
+
+2.  Physical activity is all movement including during leisure time, for transport to get to and from places, or as part of a person's work.
+
+3.  Both moderate- (e.g.: brisk walk) and vigorous- (e.g.: jogging) intensity physical activity improve person's health.
+
+4.  Recommended physical activity for adult age 18 to 64 years is at least 150 to 300 minutes of moderate-intensity aerobic physical activity, or at least 75 to 150 minutes of vigorous-intensity aerobic physical activity; or an equivalent combination of moderate- and vigorous-intensity activity throughout the week.
+
+5.  User's physical activity is determined from active minutes data. The active minute is calculated as the sum of "very active" and "fairly active" minutes.
+
+6.  Based on the above considerations, the physical activity is group into three categories:
+
+Category 1: Sedentary: less than 150 minutes active minutes per week
+
+Category 2: Moderately Active: 150 to 300 minutes active minutes per week
+
+Category 3: Very Active: more than 300 active minutes per week
+
+# 4.0 Data Cleaning/Manipulation
+
+## 4.1 Installing and loading packages in R.
+
+```{r}
+install.packages("tidyverse")
+```
+
+```{r}
+library(tidyverse)
+library(dplyr)
+library(tidyr)
+library(janitor)
+library(lubridate)
+library(ggplot2)
+```
+
+## 4.2 Importing datasets
+
+```{r}
+daily_activity <- read.csv("dailyActivity_merged.csv")
+daily_sleep <- read.csv("sleepDay_merged.csv")
+```
+
+## 4.3 Cleaning datasets
+
+```{r}
+glimpse(daily_activity)
+glimpse(daily_sleep)
+```
+
+Cleaning the data and harmonizing the variables in lower cases.
+
+```{r}
+clean_names(daily_activity)
+daily_activity <- rename_with(daily_activity, tolower)
+clean_names(daily_sleep)
+daily_sleep <- rename_with(daily_sleep, tolower)
+```
+
+Final clean up for any duplicates and empty data.
+
+```{r}
+daily_activity %>% 
+  distinct() %>% 
+  drop_na() %>% 
+  summary()
+
+daily_sleep %>% 
+  distinct() %>% 
+  drop_na() %>% 
+  summary()
+```
+
+## 4.3 Data Manipulation
+
+### 4.3.1 Active Minutes Data
+
+Transforming the date data in the 'daily_activity' data frame from 'character' to 'date' format. Also determining the corresponding week of each data. This is done to group the date data based on the week.
+
+```{r}
+ymd_activity <- daily_activity %>%
+  rename(date_activity = activitydate) %>% 
+  mutate(date_activity = as_date(date_activity, format = "%m/%d/%Y")) %>% 
+  mutate(week_num = strftime(date_activity, format = "%V"), .after = date_activity)
+
+head(ymd_activity)
+```
+
+Grouping the data based on the week and id. The active minutes is calculated and tabulated in new column 'total_active_minutes'.
+
+```{r}
+week_activity <- ymd_activity %>% 
+  group_by(week_num, id) %>% 
+  summarise(total_active_minutes = sum(veryactiveminutes) + sum(fairlyactiveminutes))
+
+head(week_activity)
+```
+
+Once the active minutes has been determine, a new data frame is created to identify user's physical activity level based on the aforementioned categories.
+
+```{r}
+user_classification <- week_activity %>%
+  mutate(id = as.character(id)) %>%
+  mutate(week_num = recode(week_num, '15' = 'week1', '16' = 'week2', '17' = 'week3', '18' = 'week4', '19' = 'week5')) %>% 
+  mutate(classification = case_when(
+    total_active_minutes < 150 ~ "sedentary",
+    total_active_minutes >= 150 & total_active_minutes <= 300 ~ "moderately active",
+    total_active_minutes > 300 ~ "very active"
+  ))
+head(user_classification)
+```
+
+### 4.3.2 Step-Count, Calories and Sleep Trend
+
+Similarly, the date data in the 'daily_activity' data frame was transformed from 'character' to 'date' format and also identifying the corresponding week of each data.
+
+```{r}
+daily_sleep <- daily_sleep %>%
+  rename(date_activity = sleepday) %>% 
+  mutate(date_activity = as.POSIXct(date_activity, format = "%m/%d/%Y %I:%M:%S %p", tz= Sys.timezone())) %>%
+  mutate(week_num = strftime(date_activity, format = "%V"), .after = date_activity)
+
+head(daily_sleep)
+```
+
+To determine the relationships between physical activity with sleep trend, the 'daily_sleep' data frame is merged with the 'ymd_activity' data frame using the below code chunk.
+
+```{r}
+week_activity_sleep <- merge(ymd_activity, daily_sleep, by = c ("id", "date_activity", "week_num"))
+
+head(week_activity_sleep)
+```
+
+Following the same process, the data was grouped based on the week and id. Additionally 'restless_sleep' is determine by substrating 'totaltimeinbed' with 'totalminutesasleep'.
+
+```{r}
+week_activity_sleep <- week_activity_sleep %>% 
+  group_by(week_num, id) %>% 
+  mutate(total_active_minutes = sum(veryactiveminutes) + sum(fairlyactiveminutes), restless_sleep = totaltimeinbed - totalminutesasleep)
+
+head(week_activity_sleep)
+```
+
+The below code chunk is used to categorise the users' physical level in the merged data frame.
+
+```{r}
+user_activity_sleep <- week_activity_sleep %>%
+  mutate(week_num = recode(week_num, '15' = 'week1', '16' = 'week2', '17' = 'week3', '18' = 'week4', '19' = 'week5')) %>% 
+  mutate(classification = case_when(
+    total_active_minutes < 150 ~ "sedentary",
+    total_active_minutes >= 150 & total_active_minutes <= 300 ~ "moderately active",
+    total_active_minutes > 300 ~ "very active" 
+  ), .after = id)
+
+head(user_activity_sleep)
+```
+
+The final data transformation is performed as per below code chunk.
+
+```{r}
+activity_sleep <- user_activity_sleep %>% 
+  group_by(classification) %>% 
+  summarise(step_count = mean(totalsteps), calories_burned = mean(calories), deep_sleep = mean(totalminutesasleep/60), restless_sleep = mean(restless_sleep)) %>% 
+  arrange(factor(classification, levels = c("very active", "moderately active", "sedentary")))
+
+pivot_activity_sleep <- activity_sleep %>% 
+  gather(parameter, value, -classification)
+
+head(pivot_activity_sleep)
+```
+
+# 5.0 Summary of Analysis
+
+## 5.1 Week-to-Week Active Minutes Trend
+
+Code chunk:
+
+```{r}
+user_classification %>%
+  filter(id == 1503960366) %>% 
+  ggplot(aes(x = week_num, y = total_active_minutes, fill = week_num)) +
+  geom_bar(stat = "identity", color = "#A0A0A0", width = 1) +
+  theme(panel.spacing = unit(0, "lines"),
+        strip.background = element_blank(),
+        strip.placement = element_blank()) +
+  theme_bw() +
+  theme(panel.grid.major = element_blank(), panel.grid.minor = element_blank()) +
+  labs(title = "User's Monthly Active Minutes Summary", x = " ", y = " ")
+```
+
+The above chart depicts a representative week-to-week active minutes trend for User 1503960366 throughout the one-month data range. Such graphic is very helpful for users to see their week-to-week physical activity progression. This visualization can be featured in our app for user's quick and easy access.
+
+## 5.2 Week-to-Week Physical Activity Trend
+
+Code chunk:
+
+```{r}
+count_class <- user_classification %>%
+  group_by(week_num) %>% 
+  count(classification)
+
+tbl_class <- count_class %>%
+  pivot_wider(id_cols = c(classification), names_from = week_num, values_from = n) %>% 
+  arrange(factor(classification, levels = c("very active", "moderately active", "sedentary"))) %>% 
+  adorn_totals("row")
+
+head(tbl_class)
+```
+
+```{r}
+install.packages("formattable")
+
+library(formattable)
+
+tbl_class %>% 
+  formattable(
+    align = c("l", "c", "c", "c", "c", "c"),
+              list(
+                classification = formatter("span", style = ~style(color = "#A0A0A0", font.weight = "bold")),
+                week2 = formatter("span", style = ~ style(color = ifelse(week2 >= week1, "#009900", "#990000")),
+                    ~ icontext(ifelse(week2 >= week1, "arrow-up", "arrow-down"), week2)),
+                week3 = formatter("span", style = ~ style(color = ifelse(week3 >= week2, "#009900", "#990000")),
+                    ~ icontext(ifelse(week3 >= week2, "arrow-up", "arrow-down"), week3)),
+                week4 = formatter("span", style = ~ style(color = ifelse(week4 >= week3, "#009900", "#990000")),
+                    ~ icontext(ifelse(week4 >= week3, "arrow-up", "arrow-down"), week4)),
+                week5 = formatter("span", style = ~ style(color = ifelse(week5 >= week4, "#009900", "#990000")),
+                    ~ icontext(ifelse(week5 >= week4, "arrow-up", "arrow-down"), week5))
+              )
+  )
+```
+
+The above data visualization shows the week-to-week number of users for each categories. Our Bellabeat products shall aim to help users in sedentary category to progress to moderately active or very active category. A prescriptive feature can be introduced where our app could suggest activities that could improve their weekly active minutes score and subsequently their physical activity level.
+
+## 5.3 Physical Activity and Sleep Trend
+
+Code chunk:
+
+```{r}
+pivot_activity_sleep %>%
+  mutate(classification = factor(classification, levels = c("very active", "moderately active", "sedentary"))) %>% 
+  ggplot(aes(x = classification, y = value, fill = classification)) +
+  geom_col(color = "#A0A0A0", position = position_dodge()) +
+  facet_wrap(~parameter, scales = "free") +
+  theme(panel.spacing = unit(0, "lines"),
+        strip.background = element_blank(),
+        strip.placement = element_blank()) +
+  theme_bw() +
+  theme(panel.grid.major = element_blank(), panel.grid.minor = element_blank()) +
+  theme(axis.text.x = element_text(angle = 10)) +
+  labs(title = "Physical Activity and Sleep Trend by Category", x = "", y = " ")
+```
+
+This analysis is conducted to investigate the steps, calories and sleep trend in each user category. The calories and step count graph shows a typical trend of higher calorie burn and higher step count in highly-active users.
+
+An interesting trend is seen in the sleep data. The moderately-active users happened to have the best sleep quality. They recorded the highest hours being asleep and very least restless sleep. The very active users appears to have low quality sleep as they spend almost an hour of being restless during their sleep time. One of the factor that could contribute to restlessness is working out in less than 2 hours before bedtime, which is the plausible reason for such observation.
+
+Similarly, a prescriptive features can be introduced to promote good sleep hygiene to our users.
+
+# Conclusion
+
+Physical activity along with a good quality sleep are inter-related and both important for overall health well-being. The observations from the data analysis give insights on the new opportunity to be explored such as:
+
+1.  Informative visualisation of user's active minutes for easy monitoring of their physical activity levels.
+
+2.  Prescriptive feature for providing suggestions for user physical activity improvement.
+
+3.  Prescriptive feature can be introduced to promote good sleep hygiene.
+
+Thank you for reading my first data analysis project. A huge gratitude to contributors in Kaggle, Stack Overflow, YouTube and many more that without their brilliant minds, this analysis won't be possible. Cheers!
